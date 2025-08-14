@@ -1,0 +1,547 @@
+import { useState } from "react";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod";
+import { useMutation, useQuery } from "@tanstack/react-query";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { Input } from "@/components/ui/input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Textarea } from "@/components/ui/textarea";
+import { useToast } from "@/hooks/use-toast";
+import { Download, Search, Clock, Users, Trophy } from "lucide-react";
+import { apiRequest, queryClient } from "@/lib/queryClient";
+
+const searchSchema = z.object({
+  year: z.string().min(1, "Year is required"),
+  gender: z.string().min(1, "Gender is required"),
+  ageGroup: z.string().min(1, "Age group is required"),
+  event: z.string().min(1, "Event is required"),
+  timeStandard: z.string().optional(),
+  course: z.string().optional(),
+  zone: z.string().optional(),
+  lsc: z.string().optional(),
+  maxResults: z.string().default("100"),
+  excludeForeign: z.boolean().default(false),
+  bestTimesOnly: z.boolean().default(false),
+});
+
+type SearchFormData = z.infer<typeof searchSchema>;
+
+interface SearchResult {
+  rank: number;
+  swim_time: string;
+  name: string;
+  age: number;
+  team: string;
+  lsc: string;
+  meet: string;
+  time_standard: string;
+  is_foreign?: boolean;
+}
+
+interface ScrapingJob {
+  id: string;
+  status: 'pending' | 'running' | 'completed' | 'failed';
+  params: SearchFormData;
+  results?: SearchResult[];
+  error?: string;
+  createdAt: string;
+  completedAt?: string;
+}
+
+export default function Home() {
+  const { toast } = useToast();
+  const [activeTab, setActiveTab] = useState<'search' | 'results' | 'jobs'>('search');
+
+  const form = useForm<SearchFormData>({
+    resolver: zodResolver(searchSchema),
+    defaultValues: {
+      year: "2025",
+      gender: "Female",
+      ageGroup: "Open",
+      event: "50 FR SCY",
+      maxResults: "100",
+      excludeForeign: false,
+      bestTimesOnly: false,
+    },
+  });
+
+  // Fetch scraping jobs
+  const { data: jobs = [], isLoading: jobsLoading } = useQuery({
+    queryKey: ['/api/scraping-jobs'],
+    enabled: activeTab === 'jobs',
+  });
+
+  // Create scraping job mutation
+  const createJobMutation = useMutation({
+    mutationFn: async (data: SearchFormData) => {
+      const response = await fetch('/api/scraping-jobs', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(data),
+      });
+      if (!response.ok) {
+        throw new Error('Failed to create scraping job');
+      }
+      return response.json();
+    },
+    onSuccess: (data: any) => {
+      toast({
+        title: "Scraping job started",
+        description: `Job ${data.id} has been queued for processing.`,
+      });
+      queryClient.invalidateQueries({ queryKey: ['/api/scraping-jobs'] });
+      setActiveTab('jobs');
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Failed to start scraping",
+        description: error.message || "An error occurred while starting the scraping job.",
+        variant: "destructive",
+      });
+    },
+  });
+
+  // Download results mutation
+  const downloadMutation = useMutation({
+    mutationFn: async ({ jobId, format }: { jobId: string; format: 'csv' | 'json' }) => {
+      const response = await fetch(`/api/scraping-jobs/${jobId}/download?format=${format}`);
+      if (!response.ok) {
+        throw new Error('Failed to download results');
+      }
+      return response.text();
+    },
+    onSuccess: (data: string, variables) => {
+      // Create download link
+      const blob = new Blob([data], { 
+        type: variables.format === 'csv' ? 'text/csv' : 'application/json' 
+      });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `swimming_results_${Date.now()}.${variables.format}`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      
+      toast({
+        title: "Download started",
+        description: `Results are being downloaded as ${variables.format.toUpperCase()}.`,
+      });
+    },
+  });
+
+  const onSubmit = (data: SearchFormData) => {
+    createJobMutation.mutate(data);
+  };
+
+  const years = Array.from({ length: 32 }, (_, i) => (2025 - i).toString());
+  const genders = ['Female', 'Male', 'Mixed'];
+  const ageGroups = ['Open', '10 & Under', '11-12', '13-14', '15-16', '17-18', '19 & Over'];
+  const courses = ['SCY', 'SCM', 'LCM'];
+  const timeStandards = [
+    'Olympic Trials', 'Summer Nationals', 'Winter US Open', 
+    'Summer Juniors', 'Winter Juniors', 'Futures', 'AAAA', 'AAA', 'AA', 'A', 'BB', 'B'
+  ];
+
+  const commonEvents = [
+    '50 FR SCY', '100 FR SCY', '200 FR SCY', '500 FR SCY', '1650 FR SCY',
+    '50 BK SCY', '100 BK SCY', '200 BK SCY',
+    '50 BR SCY', '100 BR SCY', '200 BR SCY',
+    '50 FL SCY', '100 FL SCY', '200 FL SCY',
+    '100 IM SCY', '200 IM SCY', '400 IM SCY',
+    '50 FR LCM', '100 FR LCM', '200 FR LCM', '400 FR LCM', '800 FR LCM', '1500 FR LCM',
+    '100 IM LCM', '200 IM LCM', '400 IM LCM'
+  ];
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-slate-100 dark:from-slate-900 dark:to-slate-800">
+      <div className="container mx-auto px-4 py-8">
+        {/* Header */}
+        <div className="text-center mb-8">
+          <div className="flex items-center justify-center gap-3 mb-4">
+            <Trophy className="h-10 w-10 text-blue-600" />
+            <h1 className="text-4xl font-bold text-gray-900 dark:text-white">
+              USA Swimming Data Scraper
+            </h1>
+          </div>
+          <p className="text-lg text-gray-600 dark:text-gray-300 max-w-2xl mx-auto">
+            Extract swimming competition results from the USA Swimming Data Hub. 
+            Search by event, age group, and competition year to get detailed performance data.
+          </p>
+        </div>
+
+        {/* Navigation Tabs */}
+        <div className="flex justify-center mb-6">
+          <div className="bg-white dark:bg-slate-800 rounded-lg p-1 shadow-md">
+            <button
+              onClick={() => setActiveTab('search')}
+              className={`px-4 py-2 rounded-md transition-colors ${
+                activeTab === 'search'
+                  ? 'bg-blue-600 text-white'
+                  : 'text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-slate-700'
+              }`}
+              data-testid="tab-search"
+            >
+              <Search className="h-4 w-4 inline mr-2" />
+              Search
+            </button>
+            <button
+              onClick={() => setActiveTab('jobs')}
+              className={`px-4 py-2 rounded-md transition-colors ${
+                activeTab === 'jobs'
+                  ? 'bg-blue-600 text-white'
+                  : 'text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-slate-700'
+              }`}
+              data-testid="tab-jobs"
+            >
+              <Clock className="h-4 w-4 inline mr-2" />
+              Jobs
+            </button>
+          </div>
+        </div>
+
+        {/* Search Tab */}
+        {activeTab === 'search' && (
+          <div className="max-w-4xl mx-auto">
+            <Card>
+              <CardHeader>
+                <CardTitle>Search Swimming Results</CardTitle>
+                <CardDescription>
+                  Configure your search parameters to extract swimming competition data
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <Form {...form}>
+                  <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                      <FormField
+                        control={form.control}
+                        name="year"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Competition Year</FormLabel>
+                            <Select onValueChange={field.onChange} defaultValue={field.value}>
+                              <FormControl>
+                                <SelectTrigger data-testid="select-year">
+                                  <SelectValue placeholder="Select year" />
+                                </SelectTrigger>
+                              </FormControl>
+                              <SelectContent>
+                                {years.map((year) => (
+                                  <SelectItem key={year} value={year}>
+                                    {year}
+                                  </SelectItem>
+                                ))}
+                              </SelectContent>
+                            </Select>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+
+                      <FormField
+                        control={form.control}
+                        name="gender"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Gender</FormLabel>
+                            <Select onValueChange={field.onChange} defaultValue={field.value}>
+                              <FormControl>
+                                <SelectTrigger data-testid="select-gender">
+                                  <SelectValue placeholder="Select gender" />
+                                </SelectTrigger>
+                              </FormControl>
+                              <SelectContent>
+                                {genders.map((gender) => (
+                                  <SelectItem key={gender} value={gender}>
+                                    {gender}
+                                  </SelectItem>
+                                ))}
+                              </SelectContent>
+                            </Select>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+
+                      <FormField
+                        control={form.control}
+                        name="ageGroup"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Age Group</FormLabel>
+                            <Select onValueChange={field.onChange} defaultValue={field.value}>
+                              <FormControl>
+                                <SelectTrigger data-testid="select-age-group">
+                                  <SelectValue placeholder="Select age group" />
+                                </SelectTrigger>
+                              </FormControl>
+                              <SelectContent>
+                                {ageGroups.map((group) => (
+                                  <SelectItem key={group} value={group}>
+                                    {group}
+                                  </SelectItem>
+                                ))}
+                              </SelectContent>
+                            </Select>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+
+                      <FormField
+                        control={form.control}
+                        name="event"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Event</FormLabel>
+                            <Select onValueChange={field.onChange} defaultValue={field.value}>
+                              <FormControl>
+                                <SelectTrigger data-testid="select-event">
+                                  <SelectValue placeholder="Select event" />
+                                </SelectTrigger>
+                              </FormControl>
+                              <SelectContent>
+                                {commonEvents.map((event) => (
+                                  <SelectItem key={event} value={event}>
+                                    {event}
+                                  </SelectItem>
+                                ))}
+                              </SelectContent>
+                            </Select>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+
+                      <FormField
+                        control={form.control}
+                        name="timeStandard"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Time Standard (Optional)</FormLabel>
+                            <Select onValueChange={field.onChange} value={field.value}>
+                              <FormControl>
+                                <SelectTrigger data-testid="select-time-standard">
+                                  <SelectValue placeholder="Any standard" />
+                                </SelectTrigger>
+                              </FormControl>
+                              <SelectContent>
+                                <SelectItem value="none">Any standard</SelectItem>
+                                {timeStandards.map((standard) => (
+                                  <SelectItem key={standard} value={standard}>
+                                    {standard}
+                                  </SelectItem>
+                                ))}
+                              </SelectContent>
+                            </Select>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+
+                      <FormField
+                        control={form.control}
+                        name="maxResults"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Max Results</FormLabel>
+                            <FormControl>
+                              <Input
+                                {...field}
+                                type="number"
+                                min="1"
+                                max="1000"
+                                placeholder="100"
+                                data-testid="input-max-results"
+                              />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                    </div>
+
+                    <div className="flex gap-4">
+                      <FormField
+                        control={form.control}
+                        name="excludeForeign"
+                        render={({ field }) => (
+                          <FormItem className="flex flex-row items-start space-x-3 space-y-0">
+                            <FormControl>
+                              <Checkbox
+                                checked={field.value}
+                                onCheckedChange={field.onChange}
+                                data-testid="checkbox-exclude-foreign"
+                              />
+                            </FormControl>
+                            <div className="space-y-1 leading-none">
+                              <FormLabel>Exclude Foreign Athletes</FormLabel>
+                            </div>
+                          </FormItem>
+                        )}
+                      />
+
+                      <FormField
+                        control={form.control}
+                        name="bestTimesOnly"
+                        render={({ field }) => (
+                          <FormItem className="flex flex-row items-start space-x-3 space-y-0">
+                            <FormControl>
+                              <Checkbox
+                                checked={field.value}
+                                onCheckedChange={field.onChange}
+                                data-testid="checkbox-best-times"
+                              />
+                            </FormControl>
+                            <div className="space-y-1 leading-none">
+                              <FormLabel>Show Best Times Only</FormLabel>
+                            </div>
+                          </FormItem>
+                        )}
+                      />
+                    </div>
+
+                    <Button
+                      type="submit"
+                      disabled={createJobMutation.isPending}
+                      className="w-full"
+                      data-testid="button-start-scraping"
+                    >
+                      {createJobMutation.isPending ? (
+                        <>
+                          <Clock className="mr-2 h-4 w-4 animate-spin" />
+                          Starting Scraping Job...
+                        </>
+                      ) : (
+                        <>
+                          <Search className="mr-2 h-4 w-4" />
+                          Start Scraping
+                        </>
+                      )}
+                    </Button>
+                  </form>
+                </Form>
+              </CardContent>
+            </Card>
+          </div>
+        )}
+
+        {/* Jobs Tab */}
+        {activeTab === 'jobs' && (
+          <div className="max-w-6xl mx-auto">
+            <Card>
+              <CardHeader>
+                <CardTitle>Scraping Jobs</CardTitle>
+                <CardDescription>
+                  View and manage your scraping jobs
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                {jobsLoading ? (
+                  <div className="text-center py-8">
+                    <Clock className="h-8 w-8 animate-spin mx-auto mb-4 text-gray-400" />
+                    <p className="text-gray-500">Loading jobs...</p>
+                  </div>
+                ) : jobs.length === 0 ? (
+                  <div className="text-center py-8">
+                    <Users className="h-12 w-12 mx-auto mb-4 text-gray-400" />
+                    <p className="text-gray-500 mb-4">No scraping jobs found</p>
+                    <Button onClick={() => setActiveTab('search')}>
+                      Create Your First Job
+                    </Button>
+                  </div>
+                ) : (
+                  <div className="space-y-4">
+                    {(jobs as ScrapingJob[]).map((job: ScrapingJob) => (
+                      <div
+                        key={job.id}
+                        className="border rounded-lg p-4 bg-white dark:bg-slate-800"
+                        data-testid={`job-${job.id}`}
+                      >
+                        <div className="flex justify-between items-start mb-3">
+                          <div>
+                            <h3 className="font-semibold text-lg">
+                              {job.params.event} - {job.params.gender} {job.params.ageGroup}
+                            </h3>
+                            <p className="text-sm text-gray-600 dark:text-gray-400">
+                              Year: {job.params.year} | Max Results: {job.params.maxResults}
+                            </p>
+                            <p className="text-xs text-gray-500">
+                              Created: {new Date(job.createdAt).toLocaleString()}
+                            </p>
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <span
+                              className={`px-2 py-1 rounded-full text-xs font-medium ${
+                                job.status === 'completed'
+                                  ? 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200'
+                                  : job.status === 'running'
+                                  ? 'bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200'
+                                  : job.status === 'failed'
+                                  ? 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200'
+                                  : 'bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300'
+                              }`}
+                              data-testid={`status-${job.id}`}
+                            >
+                              {job.status}
+                            </span>
+                          </div>
+                        </div>
+
+                        {job.status === 'completed' && job.results && (
+                          <div className="mt-3 pt-3 border-t">
+                            <p className="text-sm text-gray-600 dark:text-gray-400 mb-3">
+                              Found {job.results.length} results
+                            </p>
+                            <div className="flex gap-2">
+                              <Button
+                                size="sm"
+                                variant="outline"
+                                onClick={() => downloadMutation.mutate({ jobId: job.id, format: 'csv' })}
+                                disabled={downloadMutation.isPending}
+                                data-testid={`download-csv-${job.id}`}
+                              >
+                                <Download className="h-4 w-4 mr-1" />
+                                CSV
+                              </Button>
+                              <Button
+                                size="sm"
+                                variant="outline"
+                                onClick={() => downloadMutation.mutate({ jobId: job.id, format: 'json' })}
+                                disabled={downloadMutation.isPending}
+                                data-testid={`download-json-${job.id}`}
+                              >
+                                <Download className="h-4 w-4 mr-1" />
+                                JSON
+                              </Button>
+                            </div>
+                          </div>
+                        )}
+
+                        {job.status === 'failed' && job.error && (
+                          <div className="mt-3 pt-3 border-t">
+                            <p className="text-sm text-red-600 dark:text-red-400">
+                              Error: {job.error}
+                            </p>
+                          </div>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
