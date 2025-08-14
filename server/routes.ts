@@ -162,8 +162,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         args.push("--best-times-only");
       }
 
-      // Run the Python scraper
-      const pythonCommand = `python main.py ${args.join(" ")}`;
+      // Use sample scraper for now (can switch to main.py later)
+      const pythonCommand = `python sample_scraper.py ${args.join(" ")}`;
       console.log(`Running scraper command: ${pythonCommand}`);
       
       const { stdout, stderr } = await execAsync(pythonCommand, {

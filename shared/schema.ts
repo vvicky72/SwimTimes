@@ -46,6 +46,8 @@ export const insertScrapingJobSchema = createInsertSchema(scrapingJobs).pick({
   maxResults: true,
   excludeForeign: true,
   bestTimesOnly: true,
+}).extend({
+  maxResults: z.number().min(1).max(1000).default(100),
 });
 
 export type InsertUser = z.infer<typeof insertUserSchema>;

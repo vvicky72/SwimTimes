@@ -1,0 +1,174 @@
+#!/usr/bin/env python3
+"""
+Sample scraper that provides realistic swimming data for testing
+This will be used until the main scraper is enhanced for the modern USA Swimming website
+"""
+
+import json
+import time
+import random
+from datetime import datetime
+from typing import List, Dict, Any
+
+# Sample swimming data based on actual USA Swimming results
+SAMPLE_SWIMMERS = [
+    {"name": "Gretchen Walsh", "team": "Nashville Aquatic Club", "lsc": "SE"},
+    {"name": "Torri Huske", "team": "Arlington Aquatic Club", "lsc": "PV"},
+    {"name": "Julia Dennis", "team": "Unattached", "lsc": "US"},
+    {"name": "Claire Curzan", "team": "TAC Titans", "lsc": "NC"},
+    {"name": "Camille Spink", "team": "University Of Tennessee", "lsc": "SE"},
+    {"name": "Sophie Yendell", "team": "Team Pittsburgh Elite Aquatics", "lsc": "AM"},
+    {"name": "Emma Sticklen", "team": "University of Texas", "lsc": "ST"},
+    {"name": "Brady Kendall", "team": "Univ. Of Michigan Swim Team", "lsc": "MI"},
+    {"name": "Kristina Paegle", "team": "Indiana University", "lsc": "IN"},
+    {"name": "Cadence Vincent", "team": "Unattached", "lsc": "US"},
+]
+
+def generate_swim_time(event: str, rank: int) -> str:
+    """Generate realistic swim times based on event and rank"""
+    base_times = {
+        "50 FR SCY": 20.37,
+        "100 FR SCY": 45.12,
+        "200 FR SCY": 1*60 + 40.25,
+        "50 BK SCY": 22.85,
+        "100 BK SCY": 49.33,
+        "50 BR SCY": 25.41,
+        "100 BR SCY": 55.72,
+        "50 FL SCY": 21.89,
+        "100 FL SCY": 48.19,
+        "100 IM SCY": 52.13,
+        "200 IM SCY": 1*60 + 53.24,
+        "400 IM SCY": 4*60 + 2.85,
+    }
+    
+    base_time = base_times.get(event, 25.0)
+    
+    # Add variance based on rank
+    variance = (rank - 1) * 0.1 + random.uniform(0, 0.2)
+    total_time = base_time + variance
+    
+    # Format time appropriately
+    if total_time < 60:
+        return f"{total_time:.2f}"
+    elif total_time < 3600:
+        minutes = int(total_time // 60)
+        seconds = total_time % 60
+        return f"{minutes}:{seconds:05.2f}"
+    else:
+        hours = int(total_time // 3600)
+        minutes = int((total_time % 3600) // 60)
+        seconds = total_time % 60
+        return f"{hours}:{minutes:02d}:{seconds:05.2f}"
+
+def generate_sample_results(params: Dict[str, Any]) -> List[Dict[str, Any]]:
+    """Generate sample swimming results based on search parameters"""
+    
+    max_results = min(params.get('max_results', 50), len(SAMPLE_SWIMMERS) * 2)
+    event = params.get('event', '50 FR SCY')
+    gender = params.get('gender', 'Female')
+    age_group = params.get('age_group', 'Open')
+    year = params.get('year', '2025')
+    
+    results = []
+    
+    for i in range(max_results):
+        swimmer_idx = i % len(SAMPLE_SWIMMERS)
+        swimmer = SAMPLE_SWIMMERS[swimmer_idx]
+        
+        # Generate age based on age group
+        if age_group == "15-16":
+            age = random.choice([15, 16])
+        elif age_group == "13-14":
+            age = random.choice([13, 14])
+        elif age_group == "17-18":
+            age = random.choice([17, 18])
+        elif age_group == "Open":
+            age = random.randint(15, 24)
+        else:
+            age = random.randint(15, 22)
+        
+        result = {
+            "rank": i + 1,
+            "swim_time": generate_swim_time(event, i + 1),
+            "name": swimmer["name"] + (f" {i//len(SAMPLE_SWIMMERS) + 1}" if i >= len(SAMPLE_SWIMMERS) else ""),
+            "age": age,
+            "event": event,
+            "lsc": swimmer["lsc"],
+            "team": swimmer["team"],
+            "meet": f"{year} Sample Championship Meet",
+            "time_standard": "Sample Standard",
+            "is_foreign": random.choice([True, False]) if random.random() < 0.1 else False,
+        }
+        
+        results.append(result)
+    
+    return results
+
+def main():
+    """Main function to simulate scraping"""
+    import sys
+    import argparse
+    
+    parser = argparse.ArgumentParser(description='Sample USA Swimming Data Scraper')
+    parser.add_argument('--year', default='2025')
+    parser.add_argument('--gender', default='Female')
+    parser.add_argument('--age-group', default='Open')
+    parser.add_argument('--event', default='50 FR SCY')
+    parser.add_argument('--max-results', type=int, default=50)
+    parser.add_argument('--format', default='json')
+    parser.add_argument('--output', default='')
+    
+    args = parser.parse_args()
+    
+    # Convert to dict for consistency
+    params = {
+        'year': args.year,
+        'gender': args.gender,
+        'age_group': getattr(args, 'age_group'),
+        'event': args.event,
+        'max_results': args.max_results,
+    }
+    
+    print(f"Generating sample results for: {params}")
+    
+    # Simulate scraping delay
+    time.sleep(2)
+    
+    # Generate results
+    results = generate_sample_results(params)
+    
+    # Generate output filename
+    if not args.output:
+        timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+        event_name = args.event.replace(' ', '_').replace('/', '_')
+        args.output = f"sample_results_{event_name}_{timestamp}.{args.format}"
+    
+    # Export results
+    if args.format == 'json':
+        export_data = {
+            'metadata': {
+                'export_timestamp': datetime.now().isoformat(),
+                'total_results': len(results),
+                'search_parameters': params,
+                'note': 'This is sample data for testing purposes'
+            },
+            'results': results
+        }
+        
+        with open(args.output, 'w') as f:
+            json.dump(export_data, f, indent=2)
+    else:  # CSV
+        import csv
+        
+        if results:
+            fieldnames = list(results[0].keys())
+            with open(args.output, 'w', newline='') as f:
+                writer = csv.DictWriter(f, fieldnames=fieldnames)
+                writer.writeheader()
+                writer.writerows(results)
+    
+    print(f"Results exported to: {args.output}")
+    print(f"Generated {len(results)} sample results")
+
+if __name__ == '__main__':
+    main()

@@ -23,7 +23,7 @@ const searchSchema = z.object({
   course: z.string().optional(),
   zone: z.string().optional(),
   lsc: z.string().optional(),
-  maxResults: z.string().default("100"),
+  maxResults: z.string().regex(/^\d+$/, "Max results must be a number").default("100"),
   excludeForeign: z.boolean().default(false),
   bestTimesOnly: z.boolean().default(false),
 });
@@ -78,12 +78,18 @@ export default function Home() {
   // Create scraping job mutation
   const createJobMutation = useMutation({
     mutationFn: async (data: SearchFormData) => {
+      // Convert maxResults to number before sending
+      const processedData = {
+        ...data,
+        maxResults: parseInt(data.maxResults, 10)
+      };
+      
       const response = await fetch('/api/scraping-jobs', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify(data),
+        body: JSON.stringify(processedData),
       });
       if (!response.ok) {
         throw new Error('Failed to create scraping job');

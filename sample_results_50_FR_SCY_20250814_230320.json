@@ -1,0 +1,136 @@
+{
+  "metadata": {
+    "export_timestamp": "2025-08-14T23:03:20.833012",
+    "total_results": 10,
+    "search_parameters": {
+      "year": "2025",
+      "gender": "Female",
+      "age_group": "15-16",
+      "event": "50 FR SCY",
+      "max_results": 10
+    },
+    "note": "This is sample data for testing purposes"
+  },
+  "results": [
+    {
+      "rank": 1,
+      "swim_time": "20.41",
+      "name": "Gretchen Walsh",
+      "age": 16,
+      "event": "50 FR SCY",
+      "lsc": "SE",
+      "team": "Nashville Aquatic Club",
+      "meet": "2025 Sample Championship Meet",
+      "time_standard": "Sample Standard",
+      "is_foreign": false
+    },
+    {
+      "rank": 2,
+      "swim_time": "20.57",
+      "name": "Torri Huske",
+      "age": 15,
+      "event": "50 FR SCY",
+      "lsc": "PV",
+      "team": "Arlington Aquatic Club",
+      "meet": "2025 Sample Championship Meet",
+      "time_standard": "Sample Standard",
+      "is_foreign": false
+    },
+    {
+      "rank": 3,
+      "swim_time": "20.75",
+      "name": "Julia Dennis",
+      "age": 15,
+      "event": "50 FR SCY",
+      "lsc": "US",
+      "team": "Unattached",
+      "meet": "2025 Sample Championship Meet",
+      "time_standard": "Sample Standard",
+      "is_foreign": false
+    },
+    {
+      "rank": 4,
+      "swim_time": "20.69",
+      "name": "Claire Curzan",
+      "age": 15,
+      "event": "50 FR SCY",
+      "lsc": "NC",
+      "team": "TAC Titans",
+      "meet": "2025 Sample Championship Meet",
+      "time_standard": "Sample Standard",
+      "is_foreign": false
+    },
+    {
+      "rank": 5,
+      "swim_time": "20.95",
+      "name": "Camille Spink",
+      "age": 15,
+      "event": "50 FR SCY",
+      "lsc": "SE",
+      "team": "University Of Tennessee",
+      "meet": "2025 Sample Championship Meet",
+      "time_standard": "Sample Standard",
+      "is_foreign": false
+    },
+    {
+      "rank": 6,
+      "swim_time": "20.89",
+      "name": "Sophie Yendell",
+      "age": 16,
+      "event": "50 FR SCY",
+      "lsc": "AM",
+      "team": "Team Pittsburgh Elite Aquatics",
+      "meet": "2025 Sample Championship Meet",
+      "time_standard": "Sample Standard",
+      "is_foreign": false
+    },
+    {
+      "rank": 7,
+      "swim_time": "21.13",
+      "name": "Emma Sticklen",
+      "age": 16,
+      "event": "50 FR SCY",
+      "lsc": "ST",
+      "team": "University of Texas",
+      "meet": "2025 Sample Championship Meet",
+      "time_standard": "Sample Standard",
+      "is_foreign": false
+    },
+    {
+      "rank": 8,
+      "swim_time": "21.13",
+      "name": "Brady Kendall",
+      "age": 15,
+      "event": "50 FR SCY",
+      "lsc": "MI",
+      "team": "Univ. Of Michigan Swim Team",
+      "meet": "2025 Sample Championship Meet",
+      "time_standard": "Sample Standard",
+      "is_foreign": false
+    },
+    {
+      "rank": 9,
+      "swim_time": "21.21",
+      "name": "Kristina Paegle",
+      "age": 16,
+      "event": "50 FR SCY",
+      "lsc": "IN",
+      "team": "Indiana University",
+      "meet": "2025 Sample Championship Meet",
+      "time_standard": "Sample Standard",
+      "is_foreign": false
+    },
+    {
+      "rank": 10,
+      "swim_time": "21.44",
+      "name": "Cadence Vincent",
+      "age": 16,
+      "event": "50 FR SCY",
+      "lsc": "US",
+      "team": "Unattached",
+      "meet": "2025 Sample Championship Meet",
+      "time_standard": "Sample Standard",
+      "is_foreign": false
+    }
+  ]
+}
