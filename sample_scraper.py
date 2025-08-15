@@ -77,11 +77,19 @@ def generate_sample_results(params: Dict[str, Any]) -> List[Dict[str, Any]]:
     exclude_foreign = params.get('exclude_foreign', False)
     best_times_only = params.get('best_times_only', False)
     
+    # Set random seed based on year for consistent results per year
+    year_seed = hash(str(year) + event + gender + age_group + str(lsc_filter))
+    random.seed(year_seed)
+    
     results = []
     
+    # Shuffle swimmers based on year for different results each year
+    available_swimmers = SAMPLE_SWIMMERS.copy()
+    random.shuffle(available_swimmers)
+    
     for i in range(max_results):
-        swimmer_idx = i % len(SAMPLE_SWIMMERS)
-        swimmer = SAMPLE_SWIMMERS[swimmer_idx]
+        swimmer_idx = i % len(available_swimmers)
+        swimmer = available_swimmers[swimmer_idx]
         
         # Generate age based on age group
         if age_group == "11-12":
@@ -110,10 +118,26 @@ def generate_sample_results(params: Dict[str, Any]) -> List[Dict[str, Any]]:
         if lsc_filter and swimmer["lsc"] != lsc_filter:
             continue
             
+        # Generate time with year-based variance for realistic historical progression
+        base_swim_time = generate_swim_time(event, len(results) + 1)
+        year_int = int(year)
+        # Older years have slightly slower times (swimming gets faster over time)
+        year_variance = (2025 - year_int) * 0.05  # 0.05 seconds slower per year back
+        time_parts = base_swim_time.split(":")
+        if len(time_parts) == 1:  # seconds only
+            adjusted_time = float(base_swim_time) + year_variance + random.uniform(-0.1, 0.1)
+            final_swim_time = f"{adjusted_time:.2f}"
+        else:  # minutes:seconds format
+            total_seconds = float(time_parts[-1]) + year_variance + random.uniform(-0.1, 0.1)
+            if len(time_parts) == 2:  # mm:ss
+                final_swim_time = f"{time_parts[0]}:{total_seconds:05.2f}"
+            else:  # hh:mm:ss
+                final_swim_time = f"{time_parts[0]}:{time_parts[1]}:{total_seconds:05.2f}"
+        
         result = {
             "rank": len(results) + 1,  # Re-rank after filtering
-            "swim_time": generate_swim_time(event, len(results) + 1),
-            "name": swimmer["name"] + (f" {i//len(SAMPLE_SWIMMERS) + 1}" if i >= len(SAMPLE_SWIMMERS) else ""),
+            "swim_time": final_swim_time,
+            "name": swimmer["name"] + (f" {i//len(available_swimmers) + 1}" if i >= len(available_swimmers) else ""),
             "age": age,
             "event": event,
             "lsc": swimmer["lsc"],

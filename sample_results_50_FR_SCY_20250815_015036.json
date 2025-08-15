@@ -1,0 +1,31 @@
+{
+  "metadata": {
+    "export_timestamp": "2025-08-15T01:50:36.201079",
+    "total_results": 1,
+    "search_parameters": {
+      "year": "2025",
+      "gender": "Female",
+      "age_group": "11-12",
+      "event": "50 FR SCY",
+      "max_results": 5,
+      "lsc": "Pacific Swimming",
+      "exclude_foreign": true,
+      "best_times_only": true
+    },
+    "note": "This is sample data for testing purposes"
+  },
+  "results": [
+    {
+      "rank": 1,
+      "swim_time": "20.34",
+      "name": "Katie Ledecky",
+      "age": 11,
+      "event": "50 FR SCY",
+      "lsc": "Pacific Swimming",
+      "team": "Stanford Swimming",
+      "meet": "2025 Sample Championship Meet",
+      "time_standard": "Sample Standard",
+      "is_foreign": false
+    }
+  ]
+}

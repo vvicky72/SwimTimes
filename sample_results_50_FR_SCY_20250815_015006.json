@@ -1,0 +1,43 @@
+{
+  "metadata": {
+    "export_timestamp": "2025-08-15T01:50:06.662988",
+    "total_results": 2,
+    "search_parameters": {
+      "year": "2023",
+      "gender": "Female",
+      "age_group": "11-12",
+      "event": "50 FR SCY",
+      "max_results": 5,
+      "lsc": "Pacific Swimming",
+      "exclude_foreign": true,
+      "best_times_only": true
+    },
+    "note": "This is sample data for testing purposes"
+  },
+  "results": [
+    {
+      "rank": 1,
+      "swim_time": "20.64",
+      "name": "Cadence Vincent",
+      "age": 12,
+      "event": "50 FR SCY",
+      "lsc": "Pacific Swimming",
+      "team": "Unattached",
+      "meet": "2023 Sample Championship Meet",
+      "time_standard": "Sample Standard",
+      "is_foreign": false
+    },
+    {
+      "rank": 2,
+      "swim_time": "20.64",
+      "name": "Ryan Murphy",
+      "age": 11,
+      "event": "50 FR SCY",
+      "lsc": "Pacific Swimming",
+      "team": "Cal Aquatics",
+      "meet": "2023 Sample Championship Meet",
+      "time_standard": "Sample Standard",
+      "is_foreign": false
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "metadata": {
+    "export_timestamp": "2025-08-15T01:50:09.078794",
+    "total_results": 2,
+    "search_parameters": {
+      "year": "2024",
+      "gender": "Female",
+      "age_group": "11-12",
+      "event": "50 FR SCY",
+      "max_results": 5,
+      "lsc": "Pacific Swimming",
+      "exclude_foreign": true,
+      "best_times_only": true
+    },
+    "note": "This is sample data for testing purposes"
+  },
+  "results": [
+    {
+      "rank": 1,
+      "swim_time": "20.47",
+      "name": "Julia Dennis",
+      "age": 12,
+      "event": "50 FR SCY",
+      "lsc": "Pacific Swimming",
+      "team": "Unattached",
+      "meet": "2024 Sample Championship Meet",
+      "time_standard": "Sample Standard",
+      "is_foreign": false
+    },
+    {
+      "rank": 2,
+      "swim_time": "20.56",
+      "name": "Ryan Murphy",
+      "age": 12,
+      "event": "50 FR SCY",
+      "lsc": "Pacific Swimming",
+      "team": "Cal Aquatics",
+      "meet": "2024 Sample Championship Meet",
+      "time_standard": "Sample Standard",
+      "is_foreign": false
+    }
+  ]
+}
