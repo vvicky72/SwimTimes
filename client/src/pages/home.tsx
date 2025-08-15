@@ -1,3 +1,4 @@
+import * as React from "react";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -26,6 +27,9 @@ const searchSchema = z.object({
   maxResults: z.string().regex(/^\d+$/, "Max results must be a number").default("100"),
   excludeForeign: z.boolean().default(false),
   bestTimesOnly: z.boolean().default(false),
+  // Filters for results
+  filterLsc: z.string().optional(),
+  filterTeam: z.string().optional(),
 });
 
 type SearchFormData = z.infer<typeof searchSchema>;
@@ -65,6 +69,9 @@ interface ScrapingJob {
 export default function Home() {
   const { toast } = useToast();
   const [activeTab, setActiveTab] = useState<'search' | 'results' | 'jobs'>('search');
+  const [filteredResults, setFilteredResults] = useState<SearchResult[]>([]);
+  const [availableLscs, setAvailableLscs] = useState<string[]>([]);
+  const [availableTeams, setAvailableTeams] = useState<string[]>([]);
 
   const form = useForm<SearchFormData>({
     resolver: zodResolver(searchSchema),
@@ -76,13 +83,15 @@ export default function Home() {
       maxResults: "100",
       excludeForeign: false,
       bestTimesOnly: false,
+      filterLsc: "",
+      filterTeam: "",
     },
   });
 
   // Fetch scraping jobs with automatic refresh
   const { data: jobs = [], isLoading: jobsLoading } = useQuery({
     queryKey: ['/api/scraping-jobs'],
-    enabled: activeTab === 'jobs',
+    enabled: activeTab === 'jobs' || activeTab === 'results',
     refetchInterval: 2000, // Refresh every 2 seconds to show job updates
     refetchIntervalInBackground: false,
   });
@@ -159,6 +168,31 @@ export default function Home() {
     createJobMutation.mutate(data);
   };
 
+  // Filter results based on LSC and team
+  const applyFilters = (results: SearchResult[], lsc: string, team: string) => {
+    return results.filter(result => {
+      const lscMatch = !lsc || result.lsc === lsc;
+      const teamMatch = !team || result.team.toLowerCase().includes(team.toLowerCase());
+      return lscMatch && teamMatch;
+    });
+  };
+
+  // Update available LSCs and teams when jobs change
+  React.useEffect(() => {
+    const allResults: SearchResult[] = [];
+    jobs.forEach(job => {
+      if (job.results) {
+        allResults.push(...job.results);
+      }
+    });
+
+    const uniqueLscs = [...new Set(allResults.map(r => r.lsc))].filter(Boolean).sort();
+    const uniqueTeams = [...new Set(allResults.map(r => r.team))].filter(Boolean).sort();
+    
+    setAvailableLscs(uniqueLscs);
+    setAvailableTeams(uniqueTeams);
+  }, [jobs]);
+
   const years = Array.from({ length: 32 }, (_, i) => (2025 - i).toString());
   const genders = ['Female', 'Male', 'Mixed'];
   const ageGroups = ['Open', '10 & Under', '11-12', '13-14', '15-16', '17-18', '19 & Over'];
@@ -209,6 +243,18 @@ export default function Home() {
             >
               <Search className="h-4 w-4 inline mr-2" />
               Search
+            </button>
+            <button
+              onClick={() => setActiveTab('results')}
+              className={`px-4 py-2 rounded-md transition-colors ${
+                activeTab === 'results'
+                  ? 'bg-blue-600 text-white'
+                  : 'text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-slate-700'
+              }`}
+              data-testid="tab-results"
+            >
+              <Trophy className="h-4 w-4 inline mr-2" />
+              Results
             </button>
             <button
               onClick={() => setActiveTab('jobs')}
@@ -453,6 +499,133 @@ export default function Home() {
         )}
 
         {/* Jobs Tab */}
+        {activeTab === 'results' && (
+          <div className="max-w-6xl mx-auto">
+            <Card>
+              <CardHeader>
+                <CardTitle>Results & Filters</CardTitle>
+                <CardDescription>
+                  Filter results by LSC and team from your completed scraping jobs
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                {/* Filter Controls */}
+                <div className="mb-6 p-4 bg-gray-50 dark:bg-slate-800 rounded-lg">
+                  <h3 className="text-lg font-semibold mb-4">Filter Results</h3>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                      <label className="block text-sm font-medium mb-2">Filter by LSC</label>
+                      <Select
+                        value={form.watch('filterLsc') || ''}
+                        onValueChange={(value) => form.setValue('filterLsc', value)}
+                      >
+                        <SelectTrigger data-testid="filter-lsc">
+                          <SelectValue placeholder="All LSCs" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="">All LSCs</SelectItem>
+                          {availableLscs.map((lsc) => (
+                            <SelectItem key={lsc} value={lsc}>
+                              {lsc}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    <div>
+                      <label className="block text-sm font-medium mb-2">Filter by Team</label>
+                      <Select
+                        value={form.watch('filterTeam') || ''}
+                        onValueChange={(value) => form.setValue('filterTeam', value)}
+                      >
+                        <SelectTrigger data-testid="filter-team">
+                          <SelectValue placeholder="All Teams" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="">All Teams</SelectItem>
+                          {availableTeams.map((team) => (
+                            <SelectItem key={team} value={team}>
+                              {team}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Results Display */}
+                {jobs.length === 0 ? (
+                  <div className="text-center py-8">
+                    <Trophy className="h-12 w-12 mx-auto mb-4 text-gray-400" />
+                    <p className="text-gray-500 mb-4">No results available yet</p>
+                    <Button onClick={() => setActiveTab('search')}>
+                      Create Your First Scraping Job
+                    </Button>
+                  </div>
+                ) : (
+                  <div className="space-y-6">
+                    {jobs.filter(job => job.status === 'completed' && job.results).map((job) => {
+                      const filteredResults = applyFilters(
+                        job.results || [], 
+                        form.watch('filterLsc') || '', 
+                        form.watch('filterTeam') || ''
+                      );
+
+                      if (filteredResults.length === 0) return null;
+
+                      return (
+                        <div key={job.id} className="border rounded-lg p-4 bg-white dark:bg-slate-800">
+                          <h3 className="text-lg font-semibold mb-2">
+                            {job.event} - {job.gender} {job.ageGroup} ({job.year})
+                          </h3>
+                          <p className="text-sm text-gray-600 dark:text-gray-400 mb-4">
+                            Showing {filteredResults.length} of {job.results?.length || 0} results
+                          </p>
+                          
+                          <div className="overflow-x-auto">
+                            <table className="w-full text-sm">
+                              <thead>
+                                <tr className="border-b">
+                                  <th className="text-left p-2">Rank</th>
+                                  <th className="text-left p-2">Time</th>
+                                  <th className="text-left p-2">Name</th>
+                                  <th className="text-left p-2">Age</th>
+                                  <th className="text-left p-2">LSC</th>
+                                  <th className="text-left p-2">Team</th>
+                                  <th className="text-left p-2">Meet</th>
+                                </tr>
+                              </thead>
+                              <tbody>
+                                {filteredResults.slice(0, 50).map((result, idx) => (
+                                  <tr key={idx} className="border-b hover:bg-gray-50 dark:hover:bg-slate-700">
+                                    <td className="p-2">{result.rank}</td>
+                                    <td className="p-2 font-mono">{result.swim_time}</td>
+                                    <td className="p-2 font-medium">{result.name}</td>
+                                    <td className="p-2">{result.age}</td>
+                                    <td className="p-2">{result.lsc}</td>
+                                    <td className="p-2">{result.team}</td>
+                                    <td className="p-2">{result.meet}</td>
+                                  </tr>
+                                ))}
+                              </tbody>
+                            </table>
+                          </div>
+                          {filteredResults.length > 50 && (
+                            <p className="text-sm text-gray-500 mt-2">
+                              Showing first 50 results. Use filters to narrow down or download full data.
+                            </p>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          </div>
+        )}
+
         {activeTab === 'jobs' && (
           <div className="max-w-6xl mx-auto">
             <Card>
