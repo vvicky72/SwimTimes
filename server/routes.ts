@@ -104,7 +104,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
             job_id: job.id,
             export_timestamp: new Date().toISOString(),
             search_parameters: {
-              year: job.year,
+              competitionYearId: job.competitionYearId,
               gender: job.gender,
               ageGroup: job.ageGroup,
               event: job.event,
@@ -135,7 +135,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       // Build command line arguments for the Python scraper
       const args = [
-        `--year=${job.year}`,
+        `--year=${job.competitionYearId}`,
         `--gender=${job.gender}`,
         `--age-group="${job.ageGroup}"`,
         `--event="${job.event}"`,

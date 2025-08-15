@@ -12,7 +12,7 @@ export const users = pgTable("users", {
 export const scrapingJobs = pgTable("scraping_jobs", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   status: text("status").notNull().default("pending"), // pending, running, completed, failed
-  year: text("year").notNull(),
+  competitionYearId: text("competition_year_id").notNull(),
   gender: text("gender").notNull(),
   ageGroup: text("age_group").notNull(),
   event: text("event").notNull(),
@@ -35,7 +35,7 @@ export const insertUserSchema = createInsertSchema(users).pick({
 });
 
 export const insertScrapingJobSchema = createInsertSchema(scrapingJobs).pick({
-  year: true,
+  competitionYearId: true,
   gender: true,
   ageGroup: true,
   event: true,

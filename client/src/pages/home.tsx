@@ -16,7 +16,7 @@ import { Download, Search, Clock, Users, Trophy } from "lucide-react";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 
 const searchSchema = z.object({
-  year: z.string().min(1, "Year is required"),
+  competitionYearId: z.string().min(1, "Competition year is required"),
   gender: z.string().min(1, "Gender is required"),
   ageGroup: z.string().min(1, "Age group is required"),
   event: z.string().min(1, "Event is required"),
@@ -49,7 +49,7 @@ interface SearchResult {
 interface ScrapingJob {
   id: string;
   status: 'pending' | 'running' | 'completed' | 'failed';
-  year: string;
+  competitionYearId: string;
   gender: string;
   ageGroup: string;
   event: string;
@@ -76,7 +76,7 @@ export default function Home() {
   const form = useForm<SearchFormData>({
     resolver: zodResolver(searchSchema),
     defaultValues: {
-      year: "2025",
+      competitionYearId: "2025",
       gender: "Female",
       ageGroup: "Open",
       event: "50 FR SCY",
@@ -181,14 +181,14 @@ export default function Home() {
   // Update available LSCs and teams when jobs change
   React.useEffect(() => {
     const allResults: SearchResult[] = [];
-    jobs.forEach(job => {
+    (jobs as ScrapingJob[]).forEach((job: ScrapingJob) => {
       if (job.results) {
-        allResults.push(...job.results);
+        allResults.push(...(job.results as SearchResult[]));
       }
     });
 
-    const uniqueLscs = [...new Set(allResults.map(r => r.lsc))].filter(Boolean).sort();
-    const uniqueTeams = [...new Set(allResults.map(r => r.team))].filter(Boolean).sort();
+    const uniqueLscs = Array.from(new Set(allResults.map(r => r.lsc))).filter(Boolean).sort();
+    const uniqueTeams = Array.from(new Set(allResults.map(r => r.team))).filter(Boolean).sort();
     
     // Only update if values actually changed to prevent infinite loops
     if (JSON.stringify(uniqueLscs) !== JSON.stringify(availableLscs)) {
@@ -311,13 +311,13 @@ export default function Home() {
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                       <FormField
                         control={form.control}
-                        name="year"
+                        name="competitionYearId"
                         render={({ field }) => (
                           <FormItem>
                             <FormLabel>Competition Year</FormLabel>
                             <Select onValueChange={field.onChange} defaultValue={field.value}>
                               <FormControl>
-                                <SelectTrigger data-testid="select-year">
+                                <SelectTrigger data-testid="select-competition-year">
                                   <SelectValue placeholder="Select year" />
                                 </SelectTrigger>
                               </FormControl>
@@ -605,7 +605,7 @@ export default function Home() {
                 </div>
 
                 {/* Results Display */}
-                {jobs.length === 0 ? (
+                {(jobs as ScrapingJob[]).length === 0 ? (
                   <div className="text-center py-8">
                     <Trophy className="h-12 w-12 mx-auto mb-4 text-gray-400" />
                     <p className="text-gray-500 mb-4">No results available yet</p>
@@ -615,9 +615,9 @@ export default function Home() {
                   </div>
                 ) : (
                   <div className="space-y-6">
-                    {jobs.filter(job => job.status === 'completed' && job.results).map((job) => {
+                    {(jobs as ScrapingJob[]).filter((job: ScrapingJob) => job.status === 'completed' && job.results).map((job: ScrapingJob) => {
                       const filteredResults = applyFilters(
-                        job.results || [], 
+                        (job.results as SearchResult[]) || [], 
                         form.watch('filterLsc') || '', 
                         form.watch('filterTeam') || ''
                       );
@@ -627,7 +627,7 @@ export default function Home() {
                       return (
                         <div key={job.id} className="border rounded-lg p-4 bg-white dark:bg-slate-800">
                           <h3 className="text-lg font-semibold mb-2">
-                            {job.event} - {job.gender} {job.ageGroup} ({job.year})
+                            {job.event} - {job.gender} {job.ageGroup} ({job.competitionYearId})
                           </h3>
                           <p className="text-sm text-gray-600 dark:text-gray-400 mb-4">
                             Showing {filteredResults.length} of {job.results?.length || 0} results
@@ -691,7 +691,7 @@ export default function Home() {
                     <Clock className="h-8 w-8 animate-spin mx-auto mb-4 text-gray-400" />
                     <p className="text-gray-500">Loading jobs...</p>
                   </div>
-                ) : jobs.length === 0 ? (
+                ) : (jobs as ScrapingJob[]).length === 0 ? (
                   <div className="text-center py-8">
                     <Users className="h-12 w-12 mx-auto mb-4 text-gray-400" />
                     <p className="text-gray-500 mb-4">No scraping jobs found</p>
@@ -713,7 +713,7 @@ export default function Home() {
                               {job.event} - {job.gender} {job.ageGroup}
                             </h3>
                             <p className="text-sm text-gray-600 dark:text-gray-400">
-                              Year: {job.year} | Max Results: {job.maxResults}
+                              Year: {job.competitionYearId} | Max Results: {job.maxResults}
                             </p>
                             <p className="text-xs text-gray-500">
                               Created: {new Date(job.createdAt).toLocaleString()}

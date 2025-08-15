@@ -57,7 +57,7 @@ export class MemStorage implements IStorage {
     const job: ScrapingJob = {
       id,
       status: "pending",
-      year: insertJob.year,
+      competitionYearId: insertJob.competitionYearId,
       gender: insertJob.gender,
       ageGroup: insertJob.ageGroup,
       event: insertJob.event,
