@@ -84,12 +84,18 @@ def generate_sample_results(params: Dict[str, Any]) -> List[Dict[str, Any]]:
         swimmer = SAMPLE_SWIMMERS[swimmer_idx]
         
         # Generate age based on age group
-        if age_group == "15-16":
-            age = random.choice([15, 16])
+        if age_group == "11-12":
+            age = random.choice([11, 12])
         elif age_group == "13-14":
             age = random.choice([13, 14])
+        elif age_group == "15-16":
+            age = random.choice([15, 16])
         elif age_group == "17-18":
             age = random.choice([17, 18])
+        elif age_group == "10 & Under":
+            age = random.randint(8, 10)
+        elif age_group == "19 & Over":
+            age = random.randint(19, 25)
         elif age_group == "Open":
             age = random.randint(15, 24)
         else:
