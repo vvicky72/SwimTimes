@@ -45,11 +45,21 @@ interface SearchResult {
 interface ScrapingJob {
   id: string;
   status: 'pending' | 'running' | 'completed' | 'failed';
-  params: SearchFormData;
-  results?: SearchResult[];
-  error?: string;
+  year: string;
+  gender: string;
+  ageGroup: string;
+  event: string;
+  timeStandard?: string | null;
+  course?: string | null;
+  zone?: string | null;
+  lsc?: string | null;
+  maxResults: number;
+  excludeForeign: boolean;
+  bestTimesOnly: boolean;
+  results?: SearchResult[] | null;
+  error?: string | null;
   createdAt: string;
-  completedAt?: string;
+  completedAt?: string | null;
 }
 
 export default function Home() {
@@ -69,10 +79,12 @@ export default function Home() {
     },
   });
 
-  // Fetch scraping jobs
+  // Fetch scraping jobs with automatic refresh
   const { data: jobs = [], isLoading: jobsLoading } = useQuery({
     queryKey: ['/api/scraping-jobs'],
     enabled: activeTab === 'jobs',
+    refetchInterval: 2000, // Refresh every 2 seconds to show job updates
+    refetchIntervalInBackground: false,
   });
 
   // Create scraping job mutation
