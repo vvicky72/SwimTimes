@@ -1,0 +1,18 @@
+{
+  "metadata": {
+    "export_timestamp": "2025-08-15T01:32:55.257570",
+    "total_results": 0,
+    "search_parameters": {
+      "year": "2025",
+      "gender": "Female",
+      "age_group": "11-12",
+      "event": "50 FR SCY",
+      "max_results": 100,
+      "lsc": "Pacific Swimming",
+      "exclude_foreign": true,
+      "best_times_only": true
+    },
+    "note": "This is sample data for testing purposes"
+  },
+  "results": []
+}

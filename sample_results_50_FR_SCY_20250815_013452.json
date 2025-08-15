@@ -1,0 +1,43 @@
+{
+  "metadata": {
+    "export_timestamp": "2025-08-15T01:34:52.731995",
+    "total_results": 2,
+    "search_parameters": {
+      "year": "2025",
+      "gender": "Female",
+      "age_group": "11-12",
+      "event": "50 FR SCY",
+      "max_results": 10,
+      "lsc": "Pacific Swimming",
+      "exclude_foreign": false,
+      "best_times_only": false
+    },
+    "note": "This is sample data for testing purposes"
+  },
+  "results": [
+    {
+      "rank": 1,
+      "swim_time": "20.38",
+      "name": "Julia Dennis",
+      "age": 16,
+      "event": "50 FR SCY",
+      "lsc": "Pacific Swimming",
+      "team": "Unattached",
+      "meet": "2025 Sample Championship Meet",
+      "time_standard": "Sample Standard",
+      "is_foreign": false
+    },
+    {
+      "rank": 2,
+      "swim_time": "20.59",
+      "name": "Cadence Vincent",
+      "age": 16,
+      "event": "50 FR SCY",
+      "lsc": "Pacific Swimming",
+      "team": "Unattached",
+      "meet": "2025 Sample Championship Meet",
+      "time_standard": "Sample Standard",
+      "is_foreign": false
+    }
+  ]
+}

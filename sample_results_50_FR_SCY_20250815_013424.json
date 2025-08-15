@@ -1,0 +1,43 @@
+{
+  "metadata": {
+    "export_timestamp": "2025-08-15T01:34:24.834712",
+    "total_results": 2,
+    "search_parameters": {
+      "year": "2025",
+      "gender": "Female",
+      "age_group": "11-12",
+      "event": "50 FR SCY",
+      "max_results": 10,
+      "lsc": "SE",
+      "exclude_foreign": true,
+      "best_times_only": true
+    },
+    "note": "This is sample data for testing purposes"
+  },
+  "results": [
+    {
+      "rank": 1,
+      "swim_time": "20.55",
+      "name": "Gretchen Walsh",
+      "age": 17,
+      "event": "50 FR SCY",
+      "lsc": "SE",
+      "team": "Nashville Aquatic Club",
+      "meet": "2025 Sample Championship Meet",
+      "time_standard": "Sample Standard",
+      "is_foreign": false
+    },
+    {
+      "rank": 2,
+      "swim_time": "20.52",
+      "name": "Camille Spink",
+      "age": 15,
+      "event": "50 FR SCY",
+      "lsc": "SE",
+      "team": "University Of Tennessee",
+      "meet": "2025 Sample Championship Meet",
+      "time_standard": "Sample Standard",
+      "is_foreign": false
+    }
+  ]
+}

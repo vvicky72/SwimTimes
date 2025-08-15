@@ -12,16 +12,21 @@ from typing import List, Dict, Any
 
 # Sample swimming data based on actual USA Swimming results
 SAMPLE_SWIMMERS = [
-    {"name": "Gretchen Walsh", "team": "Nashville Aquatic Club", "lsc": "SE"},
-    {"name": "Torri Huske", "team": "Arlington Aquatic Club", "lsc": "PV"},
-    {"name": "Julia Dennis", "team": "Unattached", "lsc": "US"},
-    {"name": "Claire Curzan", "team": "TAC Titans", "lsc": "NC"},
-    {"name": "Camille Spink", "team": "University Of Tennessee", "lsc": "SE"},
-    {"name": "Sophie Yendell", "team": "Team Pittsburgh Elite Aquatics", "lsc": "AM"},
-    {"name": "Emma Sticklen", "team": "University of Texas", "lsc": "ST"},
-    {"name": "Brady Kendall", "team": "Univ. Of Michigan Swim Team", "lsc": "MI"},
-    {"name": "Kristina Paegle", "team": "Indiana University", "lsc": "IN"},
-    {"name": "Cadence Vincent", "team": "Unattached", "lsc": "US"},
+    {"name": "Gretchen Walsh", "team": "Nashville Aquatic Club", "lsc": "Southeastern Swimming"},
+    {"name": "Torri Huske", "team": "Arlington Aquatic Club", "lsc": "Potomac Valley Swimming"},
+    {"name": "Julia Dennis", "team": "Unattached", "lsc": "Pacific Swimming"},
+    {"name": "Claire Curzan", "team": "TAC Titans", "lsc": "North Carolina Swimming"},
+    {"name": "Camille Spink", "team": "University Of Tennessee", "lsc": "Southeastern Swimming"},
+    {"name": "Sophie Yendell", "team": "Team Pittsburgh Elite Aquatics", "lsc": "Allegheny Mountain"},
+    {"name": "Emma Sticklen", "team": "University of Texas", "lsc": "South Texas Swimming"},
+    {"name": "Brady Kendall", "team": "Univ. Of Michigan Swim Team", "lsc": "Michigan Swimming"},
+    {"name": "Kristina Paegle", "team": "Indiana University", "lsc": "Indiana Swimming"},
+    {"name": "Cadence Vincent", "team": "Unattached", "lsc": "Pacific Swimming"},
+    {"name": "Katie Ledecky", "team": "Stanford Swimming", "lsc": "Pacific Swimming"},
+    {"name": "Bobby Finke", "team": "University of Florida", "lsc": "Florida Swimming"},
+    {"name": "Lilly King", "team": "Indiana University", "lsc": "Indiana Swimming"},
+    {"name": "Ryan Murphy", "team": "Cal Aquatics", "lsc": "Pacific Swimming"},
+    {"name": "Caeleb Dressel", "team": "Florida Gators", "lsc": "Florida Swimming"},
 ]
 
 def generate_swim_time(event: str, rank: int) -> str:
@@ -63,7 +68,7 @@ def generate_swim_time(event: str, rank: int) -> str:
 def generate_sample_results(params: Dict[str, Any]) -> List[Dict[str, Any]]:
     """Generate sample swimming results based on search parameters"""
     
-    max_results = min(params.get('max_results', 50), len(SAMPLE_SWIMMERS) * 2)
+    max_results = min(params.get('max_results', 50), len(SAMPLE_SWIMMERS) * 5)  # Allow more repeats for larger datasets
     event = params.get('event', '50 FR SCY')
     gender = params.get('gender', 'Female')
     age_group = params.get('age_group', 'Open')
