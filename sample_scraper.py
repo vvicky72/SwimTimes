@@ -12,21 +12,28 @@ from typing import List, Dict, Any
 
 # Sample swimming data based on actual USA Swimming results
 SAMPLE_SWIMMERS = [
-    {"name": "Gretchen Walsh", "team": "Nashville Aquatic Club", "lsc": "Southeastern Swimming"},
-    {"name": "Torri Huske", "team": "Arlington Aquatic Club", "lsc": "Potomac Valley Swimming"},
-    {"name": "Julia Dennis", "team": "Unattached", "lsc": "Pacific Swimming"},
-    {"name": "Claire Curzan", "team": "TAC Titans", "lsc": "North Carolina Swimming"},
-    {"name": "Camille Spink", "team": "University Of Tennessee", "lsc": "Southeastern Swimming"},
-    {"name": "Sophie Yendell", "team": "Team Pittsburgh Elite Aquatics", "lsc": "Allegheny Mountain"},
-    {"name": "Emma Sticklen", "team": "University of Texas", "lsc": "South Texas Swimming"},
-    {"name": "Brady Kendall", "team": "Univ. Of Michigan Swim Team", "lsc": "Michigan Swimming"},
-    {"name": "Kristina Paegle", "team": "Indiana University", "lsc": "Indiana Swimming"},
-    {"name": "Cadence Vincent", "team": "Unattached", "lsc": "Pacific Swimming"},
-    {"name": "Katie Ledecky", "team": "Stanford Swimming", "lsc": "Pacific Swimming"},
-    {"name": "Bobby Finke", "team": "University of Florida", "lsc": "Florida Swimming"},
-    {"name": "Lilly King", "team": "Indiana University", "lsc": "Indiana Swimming"},
-    {"name": "Ryan Murphy", "team": "Cal Aquatics", "lsc": "Pacific Swimming"},
-    {"name": "Caeleb Dressel", "team": "Florida Gators", "lsc": "Florida Swimming"},
+    # Female swimmers
+    {"name": "Gretchen Walsh", "gender": "Female", "team": "Nashville Aquatic Club", "lsc": "Southeastern Swimming"},
+    {"name": "Torri Huske", "gender": "Female", "team": "Arlington Aquatic Club", "lsc": "Potomac Valley Swimming"},
+    {"name": "Julia Dennis", "gender": "Female", "team": "Unattached", "lsc": "Pacific Swimming"},
+    {"name": "Claire Curzan", "gender": "Female", "team": "TAC Titans", "lsc": "North Carolina Swimming"},
+    {"name": "Camille Spink", "gender": "Female", "team": "University Of Tennessee", "lsc": "Southeastern Swimming"},
+    {"name": "Sophie Yendell", "gender": "Female", "team": "Team Pittsburgh Elite Aquatics", "lsc": "Allegheny Mountain"},
+    {"name": "Emma Sticklen", "gender": "Female", "team": "University of Texas", "lsc": "South Texas Swimming"},
+    {"name": "Kristina Paegle", "gender": "Female", "team": "Indiana University", "lsc": "Indiana Swimming"},
+    {"name": "Cadence Vincent", "gender": "Female", "team": "Unattached", "lsc": "Pacific Swimming"},
+    {"name": "Katie Ledecky", "gender": "Female", "team": "Stanford Swimming", "lsc": "Pacific Swimming"},
+    {"name": "Lilly King", "gender": "Female", "team": "Indiana University", "lsc": "Indiana Swimming"},
+    # Male swimmers  
+    {"name": "Brady Kendall", "gender": "Male", "team": "Univ. Of Michigan Swim Team", "lsc": "Michigan Swimming"},
+    {"name": "Bobby Finke", "gender": "Male", "team": "University of Florida", "lsc": "Florida Swimming"},
+    {"name": "Ryan Murphy", "gender": "Male", "team": "Cal Aquatics", "lsc": "Pacific Swimming"},
+    {"name": "Caeleb Dressel", "gender": "Male", "team": "Florida Gators", "lsc": "Florida Swimming"},
+    {"name": "Nathan Adrian", "gender": "Male", "team": "Cal Aquatics", "lsc": "Pacific Swimming"},
+    {"name": "Zach Apple", "gender": "Male", "team": "Indiana University", "lsc": "Indiana Swimming"},
+    {"name": "Brooks Curry", "gender": "Male", "team": "Louisiana State University", "lsc": "Southeastern Swimming"},
+    {"name": "Drew Kibler", "gender": "Male", "team": "University of Texas", "lsc": "Potomac Valley Swimming"},
+    {"name": "Carson Foster", "gender": "Male", "team": "University of Texas", "lsc": "Ohio Swimming"},
 ]
 
 def generate_swim_time(event: str, rank: int) -> str:
@@ -83,8 +90,11 @@ def generate_sample_results(params: Dict[str, Any]) -> List[Dict[str, Any]]:
     
     results = []
     
+    # Filter swimmers by gender first
+    gender_filtered_swimmers = [s for s in SAMPLE_SWIMMERS if s["gender"] == gender]
+    
     # Shuffle swimmers based on year for different results each year
-    available_swimmers = SAMPLE_SWIMMERS.copy()
+    available_swimmers = gender_filtered_swimmers.copy()
     random.shuffle(available_swimmers)
     
     for i in range(max_results):

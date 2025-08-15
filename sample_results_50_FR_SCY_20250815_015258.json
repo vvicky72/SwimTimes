@@ -1,0 +1,67 @@
+{
+  "metadata": {
+    "export_timestamp": "2025-08-15T01:52:58.859373",
+    "total_results": 4,
+    "search_parameters": {
+      "year": "2025",
+      "gender": "Female",
+      "age_group": "11-12",
+      "event": "50 FR SCY",
+      "max_results": 5,
+      "lsc": null,
+      "exclude_foreign": true,
+      "best_times_only": true
+    },
+    "note": "This is sample data for testing purposes"
+  },
+  "results": [
+    {
+      "rank": 1,
+      "swim_time": "20.30",
+      "name": "Emma Sticklen",
+      "age": 11,
+      "event": "50 FR SCY",
+      "lsc": "South Texas Swimming",
+      "team": "University of Texas",
+      "meet": "2025 Sample Championship Meet",
+      "time_standard": "Sample Standard",
+      "is_foreign": false
+    },
+    {
+      "rank": 2,
+      "swim_time": "20.60",
+      "name": "Camille Spink",
+      "age": 12,
+      "event": "50 FR SCY",
+      "lsc": "Southeastern Swimming",
+      "team": "University Of Tennessee",
+      "meet": "2025 Sample Championship Meet",
+      "time_standard": "Sample Standard",
+      "is_foreign": false
+    },
+    {
+      "rank": 3,
+      "swim_time": "20.61",
+      "name": "Cadence Vincent",
+      "age": 12,
+      "event": "50 FR SCY",
+      "lsc": "Pacific Swimming",
+      "team": "Unattached",
+      "meet": "2025 Sample Championship Meet",
+      "time_standard": "Sample Standard",
+      "is_foreign": false
+    },
+    {
+      "rank": 4,
+      "swim_time": "20.69",
+      "name": "Kristina Paegle",
+      "age": 12,
+      "event": "50 FR SCY",
+      "lsc": "Indiana Swimming",
+      "team": "Indiana University",
+      "meet": "2025 Sample Championship Meet",
+      "time_standard": "Sample Standard",
+      "is_foreign": false
+    }
+  ]
+}
