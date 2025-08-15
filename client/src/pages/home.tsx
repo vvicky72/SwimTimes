@@ -199,7 +199,24 @@ export default function Home() {
     }
   }, [jobs, availableLscs, availableTeams]);
 
-  const years = Array.from({ length: 32 }, (_, i) => (2025 - i).toString());
+  const competitionYears = [
+    { value: "2025", display: "2025 (9/1/2024 - 8/31/2025)" },
+    { value: "2024", display: "2024 (9/1/2023 - 8/31/2024)" },
+    { value: "2023", display: "2023 (9/1/2022 - 8/31/2023)" },
+    { value: "2022", display: "2022 (9/1/2021 - 8/31/2022)" },
+    { value: "2021", display: "2021 (9/1/2020 - 8/31/2021)" },
+    { value: "2020", display: "2020 (9/1/2019 - 8/31/2020)" },
+    { value: "2019", display: "2019 (9/1/2018 - 8/31/2019)" },
+    { value: "2018", display: "2018 (9/1/2017 - 8/31/2018)" },
+    { value: "2017", display: "2017 (9/1/2016 - 8/31/2017)" },
+    { value: "2016", display: "2016 (9/1/2015 - 8/31/2016)" },
+    { value: "2015", display: "2015 (9/1/2014 - 8/31/2015)" },
+    { value: "2014", display: "2014 (9/1/2013 - 8/31/2014)" },
+    { value: "2013", display: "2013 (9/1/2012 - 8/31/2013)" },
+    { value: "2012", display: "2012 (9/1/2011 - 8/31/2012)" },
+    { value: "2011", display: "2011 (9/1/2010 - 8/31/2011)" },
+    { value: "2010", display: "2010 (9/1/2009 - 8/31/2010)" },
+  ];
   const genders = ['Female', 'Male', 'Mixed'];
   const ageGroups = ['Open', '10 & Under', '11-12', '13-14', '15-16', '17-18', '19 & Over'];
   const courses = ['SCY', 'SCM', 'LCM'];
@@ -322,9 +339,9 @@ export default function Home() {
                                 </SelectTrigger>
                               </FormControl>
                               <SelectContent>
-                                {years.map((year) => (
-                                  <SelectItem key={year} value={year}>
-                                    {year}
+                                {competitionYears.map((year) => (
+                                  <SelectItem key={year.value} value={year.value}>
+                                    {year.display}
                                   </SelectItem>
                                 ))}
                               </SelectContent>
