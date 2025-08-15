@@ -83,8 +83,8 @@ export default function Home() {
       maxResults: "100",
       excludeForeign: false,
       bestTimesOnly: false,
-      filterLsc: "",
-      filterTeam: "",
+      filterLsc: "all",
+      filterTeam: "all",
     },
   });
 
@@ -171,8 +171,8 @@ export default function Home() {
   // Filter results based on LSC and team
   const applyFilters = (results: SearchResult[], lsc: string, team: string) => {
     return results.filter(result => {
-      const lscMatch = !lsc || result.lsc === lsc;
-      const teamMatch = !team || result.team.toLowerCase().includes(team.toLowerCase());
+      const lscMatch = !lsc || lsc === 'all' || result.lsc === lsc;
+      const teamMatch = !team || team === 'all' || result.team.toLowerCase().includes(team.toLowerCase());
       return lscMatch && teamMatch;
     });
   };
@@ -200,6 +200,24 @@ export default function Home() {
   const timeStandards = [
     'Olympic Trials', 'Summer Nationals', 'Winter US Open', 
     'Summer Juniors', 'Winter Juniors', 'Futures', 'AAAA', 'AAA', 'AA', 'A', 'BB', 'B'
+  ];
+
+  const lscOptions = [
+    'Adirondack Swimming', 'Alaska Swimming', 'Allegheny Mountain', 'Arizona Swimming', 
+    'Arkansas Swimming', 'Border Swimming', 'Central California', 'Colorado Swimming', 
+    'Connecticut Swimming', 'Florida Gold Coast', 'Florida Swimming', 'Georgia Swimming', 
+    'Gulf Swimming', 'Hawaiian Swimming', 'Illinois Swimming', 'Indiana Swimming', 
+    'Inland Empire Swimming', 'Iowa Swimming', 'Kentucky Swimming', 'Lake Erie Swimming', 
+    'Louisiana Swimming', 'Maine Swimming', 'Maryland Swimming', 'Metropolitan Swimming', 
+    'Michigan Swimming', 'Middle Atlantic Swimming', 'Midwestern Swimming', 'Minnesota Swimming', 
+    'Mississippi Swimming', 'Missouri Valley Swimming', 'Montana Swimming', 'New England Swimming', 
+    'New Jersey Swimming', 'New Mexico Swimming', 'Niagara Swimming', 'North Carolina Swimming', 
+    'North Dakota Swimming', 'North Texas Swimming', 'Ohio Swimming', 'Oklahoma Swimming', 
+    'Oregon Swimming', 'Ozark Swimming', 'Pacific Northwest', 'Pacific Swimming', 
+    'Potomac Valley Swimming', 'San Diego-Imperial', 'Sierra Nevada Swimming', 'Snake River Swimming', 
+    'South Carolina Swimming', 'South Dakota Swimming', 'South Texas Swimming', 'Southeastern Swimming', 
+    'Southern California', 'Utah Swimming', 'Virginia Swimming', 'West Texas Swimming', 
+    'West Virginia Swimming', 'Wisconsin Swimming', 'Wyoming Swimming'
   ];
 
   const commonEvents = [
@@ -387,6 +405,32 @@ export default function Home() {
 
                       <FormField
                         control={form.control}
+                        name="lsc"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>LSC (Optional)</FormLabel>
+                            <Select onValueChange={field.onChange} value={field.value}>
+                              <FormControl>
+                                <SelectTrigger data-testid="select-lsc">
+                                  <SelectValue placeholder="Any LSC" />
+                                </SelectTrigger>
+                              </FormControl>
+                              <SelectContent>
+                                <SelectItem value="any">Any LSC</SelectItem>
+                                {lscOptions.map((lsc) => (
+                                  <SelectItem key={lsc} value={lsc}>
+                                    {lsc}
+                                  </SelectItem>
+                                ))}
+                              </SelectContent>
+                            </Select>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+
+                      <FormField
+                        control={form.control}
                         name="timeStandard"
                         render={({ field }) => (
                           <FormItem>
@@ -523,7 +567,7 @@ export default function Home() {
                           <SelectValue placeholder="All LSCs" />
                         </SelectTrigger>
                         <SelectContent>
-                          <SelectItem value="">All LSCs</SelectItem>
+                          <SelectItem value="all">All LSCs</SelectItem>
                           {availableLscs.map((lsc) => (
                             <SelectItem key={lsc} value={lsc}>
                               {lsc}
@@ -542,7 +586,7 @@ export default function Home() {
                           <SelectValue placeholder="All Teams" />
                         </SelectTrigger>
                         <SelectContent>
-                          <SelectItem value="">All Teams</SelectItem>
+                          <SelectItem value="all">All Teams</SelectItem>
                           {availableTeams.map((team) => (
                             <SelectItem key={team} value={team}>
                               {team}
