@@ -1,0 +1,79 @@
+{
+  "metadata": {
+    "export_timestamp": "2025-08-15T01:47:03.579106",
+    "total_results": 5,
+    "search_parameters": {
+      "year": "2023",
+      "gender": "Female",
+      "age_group": "Open",
+      "event": "100 FR SCY",
+      "max_results": 5,
+      "lsc": null,
+      "exclude_foreign": false,
+      "best_times_only": false
+    },
+    "note": "This is sample data for testing purposes"
+  },
+  "results": [
+    {
+      "rank": 1,
+      "swim_time": "45.21",
+      "name": "Gretchen Walsh",
+      "age": 15,
+      "event": "100 FR SCY",
+      "lsc": "Southeastern Swimming",
+      "team": "Nashville Aquatic Club",
+      "meet": "2023 Sample Championship Meet",
+      "time_standard": "Sample Standard",
+      "is_foreign": false
+    },
+    {
+      "rank": 2,
+      "swim_time": "45.34",
+      "name": "Torri Huske",
+      "age": 17,
+      "event": "100 FR SCY",
+      "lsc": "Potomac Valley Swimming",
+      "team": "Arlington Aquatic Club",
+      "meet": "2023 Sample Championship Meet",
+      "time_standard": "Sample Standard",
+      "is_foreign": false
+    },
+    {
+      "rank": 3,
+      "swim_time": "45.46",
+      "name": "Julia Dennis",
+      "age": 19,
+      "event": "100 FR SCY",
+      "lsc": "Pacific Swimming",
+      "team": "Unattached",
+      "meet": "2023 Sample Championship Meet",
+      "time_standard": "Sample Standard",
+      "is_foreign": false
+    },
+    {
+      "rank": 4,
+      "swim_time": "45.51",
+      "name": "Claire Curzan",
+      "age": 23,
+      "event": "100 FR SCY",
+      "lsc": "North Carolina Swimming",
+      "team": "TAC Titans",
+      "meet": "2023 Sample Championship Meet",
+      "time_standard": "Sample Standard",
+      "is_foreign": false
+    },
+    {
+      "rank": 5,
+      "swim_time": "45.69",
+      "name": "Camille Spink",
+      "age": 17,
+      "event": "100 FR SCY",
+      "lsc": "Southeastern Swimming",
+      "team": "University Of Tennessee",
+      "meet": "2023 Sample Championship Meet",
+      "time_standard": "Sample Standard",
+      "is_foreign": false
+    }
+  ]
+}
