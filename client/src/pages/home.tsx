@@ -189,9 +189,14 @@ export default function Home() {
     const uniqueLscs = [...new Set(allResults.map(r => r.lsc))].filter(Boolean).sort();
     const uniqueTeams = [...new Set(allResults.map(r => r.team))].filter(Boolean).sort();
     
-    setAvailableLscs(uniqueLscs);
-    setAvailableTeams(uniqueTeams);
-  }, [jobs]);
+    // Only update if values actually changed to prevent infinite loops
+    if (JSON.stringify(uniqueLscs) !== JSON.stringify(availableLscs)) {
+      setAvailableLscs(uniqueLscs);
+    }
+    if (JSON.stringify(uniqueTeams) !== JSON.stringify(availableTeams)) {
+      setAvailableTeams(uniqueTeams);
+    }
+  }, [jobs, availableLscs, availableTeams]);
 
   const years = Array.from({ length: 32 }, (_, i) => (2025 - i).toString());
   const genders = ['Female', 'Male', 'Mixed'];

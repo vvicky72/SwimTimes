@@ -68,6 +68,9 @@ def generate_sample_results(params: Dict[str, Any]) -> List[Dict[str, Any]]:
     gender = params.get('gender', 'Female')
     age_group = params.get('age_group', 'Open')
     year = params.get('year', '2025')
+    lsc_filter = params.get('lsc')
+    exclude_foreign = params.get('exclude_foreign', False)
+    best_times_only = params.get('best_times_only', False)
     
     results = []
     
@@ -87,9 +90,18 @@ def generate_sample_results(params: Dict[str, Any]) -> List[Dict[str, Any]]:
         else:
             age = random.randint(15, 22)
         
+        is_foreign = random.choice([True, False]) if random.random() < 0.1 else False
+        
+        # Apply filters
+        if exclude_foreign and is_foreign:
+            continue
+            
+        if lsc_filter and swimmer["lsc"] != lsc_filter:
+            continue
+            
         result = {
-            "rank": i + 1,
-            "swim_time": generate_swim_time(event, i + 1),
+            "rank": len(results) + 1,  # Re-rank after filtering
+            "swim_time": generate_swim_time(event, len(results) + 1),
             "name": swimmer["name"] + (f" {i//len(SAMPLE_SWIMMERS) + 1}" if i >= len(SAMPLE_SWIMMERS) else ""),
             "age": age,
             "event": event,
@@ -97,10 +109,14 @@ def generate_sample_results(params: Dict[str, Any]) -> List[Dict[str, Any]]:
             "team": swimmer["team"],
             "meet": f"{year} Sample Championship Meet",
             "time_standard": "Sample Standard",
-            "is_foreign": random.choice([True, False]) if random.random() < 0.1 else False,
+            "is_foreign": is_foreign,
         }
         
         results.append(result)
+        
+        # Break if we've reached max results after filtering
+        if len(results) >= max_results:
+            break
     
     return results
 
@@ -119,6 +135,7 @@ def main():
     parser.add_argument('--output', default='')
     parser.add_argument('--exclude-foreign', action='store_true', help='Exclude foreign athletes')
     parser.add_argument('--best-times-only', action='store_true', help='Show best times only')
+    parser.add_argument('--lsc', type=str, help='Filter by LSC (Local Swimming Committee)')
     
     args = parser.parse_args()
     
@@ -129,6 +146,9 @@ def main():
         'age_group': getattr(args, 'age_group'),
         'event': args.event,
         'max_results': args.max_results,
+        'lsc': args.lsc,
+        'exclude_foreign': args.exclude_foreign,
+        'best_times_only': args.best_times_only,
     }
     
     print(f"Generating sample results for: {params}")
