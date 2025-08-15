@@ -117,6 +117,8 @@ def main():
     parser.add_argument('--max-results', type=int, default=50)
     parser.add_argument('--format', default='json')
     parser.add_argument('--output', default='')
+    parser.add_argument('--exclude-foreign', action='store_true', help='Exclude foreign athletes')
+    parser.add_argument('--best-times-only', action='store_true', help='Show best times only')
     
     args = parser.parse_args()
     

@@ -475,10 +475,10 @@ export default function Home() {
                         <div className="flex justify-between items-start mb-3">
                           <div>
                             <h3 className="font-semibold text-lg">
-                              {job.params.event} - {job.params.gender} {job.params.ageGroup}
+                              {job.event} - {job.gender} {job.ageGroup}
                             </h3>
                             <p className="text-sm text-gray-600 dark:text-gray-400">
-                              Year: {job.params.year} | Max Results: {job.params.maxResults}
+                              Year: {job.year} | Max Results: {job.maxResults}
                             </p>
                             <p className="text-xs text-gray-500">
                               Created: {new Date(job.createdAt).toLocaleString()}

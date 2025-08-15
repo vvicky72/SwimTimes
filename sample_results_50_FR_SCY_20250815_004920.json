@@ -1,0 +1,76 @@
+{
+  "metadata": {
+    "export_timestamp": "2025-08-15T00:49:20.902649",
+    "total_results": 5,
+    "search_parameters": {
+      "year": "2025",
+      "gender": "Female",
+      "age_group": "15-16",
+      "event": "50 FR SCY",
+      "max_results": 5
+    },
+    "note": "This is sample data for testing purposes"
+  },
+  "results": [
+    {
+      "rank": 1,
+      "swim_time": "20.44",
+      "name": "Gretchen Walsh",
+      "age": 16,
+      "event": "50 FR SCY",
+      "lsc": "SE",
+      "team": "Nashville Aquatic Club",
+      "meet": "2025 Sample Championship Meet",
+      "time_standard": "Sample Standard",
+      "is_foreign": false
+    },
+    {
+      "rank": 2,
+      "swim_time": "20.61",
+      "name": "Torri Huske",
+      "age": 16,
+      "event": "50 FR SCY",
+      "lsc": "PV",
+      "team": "Arlington Aquatic Club",
+      "meet": "2025 Sample Championship Meet",
+      "time_standard": "Sample Standard",
+      "is_foreign": false
+    },
+    {
+      "rank": 3,
+      "swim_time": "20.63",
+      "name": "Julia Dennis",
+      "age": 16,
+      "event": "50 FR SCY",
+      "lsc": "US",
+      "team": "Unattached",
+      "meet": "2025 Sample Championship Meet",
+      "time_standard": "Sample Standard",
+      "is_foreign": false
+    },
+    {
+      "rank": 4,
+      "swim_time": "20.77",
+      "name": "Claire Curzan",
+      "age": 15,
+      "event": "50 FR SCY",
+      "lsc": "NC",
+      "team": "TAC Titans",
+      "meet": "2025 Sample Championship Meet",
+      "time_standard": "Sample Standard",
+      "is_foreign": false
+    },
+    {
+      "rank": 5,
+      "swim_time": "20.85",
+      "name": "Camille Spink",
+      "age": 16,
+      "event": "50 FR SCY",
+      "lsc": "SE",
+      "team": "University Of Tennessee",
+      "meet": "2025 Sample Championship Meet",
+      "time_standard": "Sample Standard",
+      "is_foreign": false
+    }
+  ]
+}
